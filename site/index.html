@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The darkest morning</title>
+<meta name="claude:search" content="An interactive explainer on why sunrise keeps getting later after the shortest day of the year. Pick a city, drag through the winter, switch between clock and sundial time, and change a planet's orbit and tilt to see its analemma. The page brightens from night to day as you scroll. Also known as the equation of time or the latest sunrise puzzle.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="The shortest day is not the darkest morning. See why, for your city, and take the solar system apart to find the cause.">
+<meta property="og:title" content="The shortest day is not the darkest morning">
+<meta property="og:description" content="See why, for your city, and take the solar system apart to find the cause.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://magicdude4eva.github.io/darkest-morning/preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2310222e'/%3E%3Cpath d='M6 21a10 10 0 0 1 20 0z' fill='%23ffd25e'/%3E%3Cpath d='M2 22.500h28' stroke='%23f0a58e' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="band night">
+  <div class="top">
+    <h1>The shortest day is not the darkest morning</h1>
+    <div class="intro">
+      <p id="lede" aria-live="polite">After the winter solstice the days get longer, yet the sun keeps rising later.</p>
+      <div class="place">
+        <label for="place">Your winter in</label>
+        <select id="place"></select>
+        <div id="custom" hidden>
+          <label>Latitude <input id="lat" type="number" min="-65" max="65" step="0.1"></label>
+          <label>Longitude <input id="lon" type="number" min="-180" max="180" step="0.1"></label>
+          <label>Hours from UTC <input id="tz" type="number" min="-12" max="14" step="0.25"></label>
+        </div>
+      </div>
+    </div>
+  </div>
+  <figure>
+    <canvas id="carpet" role="img" aria-label="Sky colour around sunrise and sunset for each day of winter"></canvas>
+    <div class="under">
+      <div class="scrub">
+        <label for="date">Drag through the winter</label>
+        <input id="date" type="range" min="0" max="1" step="1">
+      </div>
+      <output id="read" for="date"></output>
+      <div class="seg" role="group" aria-label="Which time to show">
+        <button id="clock" aria-pressed="true">Clock time</button><button id="dial" aria-pressed="false">Sundial time</button>
+      </div>
+    </div>
+    <figcaption id="cap"></figcaption>
+  </figure>
+</header>
+
+<section class="band blue">
+  <div class="two">
+    <div>
+      <h2>Two things move your sunrise, and around the shortest day they disagree</h2>
+      <p>Daylight is centred on noon. Not the noon on your clock, but solar noon, when the sun is highest. So sunrise can move for two reasons: the day gets longer or shorter, or its middle slides.</p>
+      <p>Around the solstice the day's length barely changes. Meanwhile solar noon slides later by about <span id="slide">30</span> seconds every day. For a while, the slide wins.</p>
+      <div id="tug" aria-live="polite"></div>
+    </div>
+    <figure>
+      <svg id="race" role="img" aria-label="Daily change of the half-day compared with the daily drift of solar noon"></svg>
+      <figcaption>The line is how much each half of the day grows, in seconds per day. The band is how far noon drifts. While the line is inside the band, the drift wins and both sunrise and sunset get later.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="band rose" id="planet">
+  <h2>Now take the solar system apart</h2>
+  <p class="wide">Why does noon slide at all? A clock assumes that every day lasts exactly 24 hours. The sun does not, for two reasons. Change either one and watch what is left.</p>
+  <div class="presets scroll" id="presets" role="group" aria-label="Planets to try"></div>
+  <div class="bench">
+    <div>
+      <h3>The orbit is an oval</h3>
+      <svg id="orbit" viewBox="0 0 340 300" role="img" aria-label="Orbit seen from above, with the planet at equal time steps"></svg>
+      <p id="orbitText"></p>
+      <label for="e">Oval shape <b id="eOut"></b></label>
+      <input id="e" type="range" min="0" max="0.3" step="0.001">
+      <label for="peri">Closest to the sun around <b id="periOut"></b></label>
+      <input id="peri" type="range" min="0" max="359" step="1">
+    </div>
+    <div>
+      <h3>The axis is tilted</h3>
+      <svg id="sphere" viewBox="0 0 340 300" role="img" aria-label="The sky as a globe: the tilted path of the sun and the equator"></svg>
+      <p id="sphereText"></p>
+      <label for="tilt">Tilt <b id="tiltOut"></b></label>
+      <input id="tilt" type="range" min="0" max="60" step="0.1">
+    </div>
+    <div class="result">
+      <h3>The sun at noon, all year</h3>
+      <svg id="ana" viewBox="0 0 340 420" role="img" aria-label="Analemma: where the sun stands at clock noon through the year"></svg>
+      <p id="anaText"></p>
+    </div>
+  </div>
+  <div class="year"><button id="play">Pause the year</button><input id="phase" type="range" min="0" max="365" step="0.1" aria-label="Day of the year"><output id="phaseOut" for="phase"></output></div>
+  <p id="verdict" aria-live="polite"></p>
+</section>
+
+<section class="band sun">
+  <div class="two flip">
+    <figure>
+      <svg id="glass" role="img" aria-label="Days between earliest sunset, shortest day and latest sunrise at each latitude"></svg>
+    </figure>
+    <div>
+      <h2>The closer to the equator, the wider the gap</h2>
+      <p>Far north, the length of the day changes so fast that it soon beats the drift: the three dates huddle together. Near the equator the day's length hardly changes, so the drift decides almost everything and the dates end up months apart.</p>
+      <p>The southern half is narrower. Its winter comes in June and July, when the Earth is far from the sun and moves slowly, so noon drifts less.</p>
+      <label for="glassLat">Latitude <b id="glassOut"></b></label>
+      <input id="glassLat" type="range" min="-65" max="65" step="1">
+      <p id="glassText" aria-live="polite"></p>
+    </div>
+  </div>
+</section>
+
+<section class="band day">
+  <div class="two">
+    <div>
+      <h2>Keep your darkest morning</h2>
+      <p>A picture of this winter for the place chosen at the top. It is drawn in your browser, and nothing you choose leaves it.</p>
+      <p><button id="save">Save the picture</button></p>
+      <h3>How far to trust this page</h3>
+      <p>All positions are computed here, from the shape and tilt of the Earth's orbit. The tests compare them with two official sources:</p>
+      <ul>
+        <li>NASA/JPL Horizons, every five days for a year: noon drift within 2 seconds.</li>
+        <li>US Naval Observatory, 144 times in six cities: within 1 minute, which is how finely they are published.</li>
+      </ul>
+      <p>Real sunrises can differ by a few minutes. Hills, height and the weather's effect on how air bends light are not included. Times follow each place's winter clock. Close to the turning points sunrise moves by only seconds a day, so other sources may name a date one day off.</p>
+      <p><a href="https://github.com/magicdude4eva/darkest-morning">Source code and tests on GitHub</a></p>
+    </div>
+    <canvas id="card" width="1080" height="1350" role="img" aria-label="Picture of this winter's sunrises and sunsets"></canvas>
+  </div>
+</section>
+<script src="sun.js"></script>
+<script src="places.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
