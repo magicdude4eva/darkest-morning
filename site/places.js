@@ -8,7 +8,8 @@ const PLACES = [
   ["Delhi", 28.61, 77.21, 5.5, "Asia/Kolkata"], ["Denver", 39.74, -104.99, -7, "America/Denver"],
   ["Dubai", 25.2, 55.27, 4, "Asia/Dubai"], ["Dublin", 53.35, -6.26, 0, "Europe/Dublin"],
   ["Helsinki", 60.17, 24.94, 2, "Europe/Helsinki"], ["Hong Kong", 22.32, 114.17, 8, "Asia/Hong_Kong"],
-  ["Istanbul", 41.01, 28.98, 3, "Europe/Istanbul"], ["Lagos", 6.52, 3.38, 1, "Africa/Lagos"],
+  ["Istanbul", 41.01, 28.98, 3, "Europe/Istanbul"], ["Klagenfurt", 46.62, 14.31, 1, "Europe/Vienna"],
+  ["Lagos", 6.52, 3.38, 1, "Africa/Lagos"],
   ["Lisbon", 38.72, -9.14, 0, "Europe/Lisbon"], ["London", 51.51, -0.13, 0, "Europe/London"],
   ["Los Angeles", 34.05, -118.24, -8, "America/Los_Angeles"], ["Madrid", 40.42, -3.7, 1, "Europe/Madrid"],
   ["Melbourne", -37.81, 144.96, 10, "Australia/Melbourne"], ["Mexico City", 19.43, -99.13, -6, "America/Mexico_City"],
@@ -23,4 +24,9 @@ const PLACES = [
   ["Warsaw", 52.23, 21.01, 1, "Europe/Warsaw"], ["Wellington", -41.29, 174.78, 12, "Pacific/Auckland"],
   ["Zurich", 47.37, 8.54, 1, "Europe/Zurich"],
 ].map(([name, lat, lon, tz, zone]) => ({ name, lat, lon, tz, zone, id: name.normalize("NFD").replace(/[^A-Za-z ]/g, "").toLowerCase().replace(/ /g, "-") }));
-if (typeof module !== "undefined" && module.exports) module.exports = PLACES;
+// The city to start with: the one that gives the time zone its name, or any other in that zone
+const placeForZone = (zone) => {
+  const all = PLACES.filter((p) => p.zone === zone);
+  return all.find((p) => zone.toLowerCase().replace(/_/g, "-").endsWith("/" + p.id)) || all[0];
+};
+if (typeof module !== "undefined" && module.exports) module.exports = { PLACES, placeForZone };

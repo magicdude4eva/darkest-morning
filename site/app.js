@@ -373,7 +373,7 @@ if (/claude/.test(location.hostname) || window.claude) $("save").parentElement.t
 playLabel();
 const fromHash = () => PLACES.find((p) => "#" + p.id === location.hash);
 let zone = ""; try { zone = Intl.DateTimeFormat().resolvedOptions().timeZone; } catch (e) { /* fall back to London */ }
-const start = fromHash() || PLACES.find((p) => p.zone === zone) || PLACES.find((p) => p.id === "london");
+const start = fromHash() || placeForZone(zone) || PLACES.find((p) => p.id === "london");
 $("place").value = start.id; setPlace(start, true); drawGlass();
 addEventListener("hashchange", () => { const p = fromHash(); if (p) { $("place").value = p.id; $("custom").hidden = true; setPlace(p, true); } });
 const ro = new ResizeObserver(() => { drawMain(); drawRace(); drawGlass(); }); ["carpet", "race", "glass"].forEach((i) => ro.observe($(i)));

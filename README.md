@@ -17,7 +17,7 @@ In late December both push the same way, and solar noon slides later by about 30
 
 ## What you can do on the page
 
-- Pick one of 43 cities, or enter coordinates. The page starts with the city of your time zone.
+- Pick one of 44 cities, or enter coordinates. The page starts with the city of your time zone.
 - Drag through the winter, and switch between clock time and sundial time to watch the three dates meet.
 - See what pulls at tomorrow's sunrise, in seconds.
 - Change the shape of the orbit and the tilt of the axis, or try Mars, and watch the [analemma](https://en.wikipedia.org/wiki/Analemma) change.
