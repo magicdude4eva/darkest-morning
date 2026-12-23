@@ -1,5 +1,5 @@
 const test = require("node:test"), assert = require("node:assert");
-const PLACES = require("../site/places.js"), Sun = require("../site/sun.js");
+const { PLACES, placeForZone } = require("../site/places.js"), Sun = require("../site/sun.js");
 test("every city has the right winter clock and a full set of dates", () => {
   for (const p of PLACES) {
     const w = Sun.winter(2026, p);
@@ -12,4 +12,10 @@ test("every city has the right winter clock and a full set of dates", () => {
     assert.ok(!w.polar && !w.flat, p.name);
   }
   assert.equal(new Set(PLACES.map((p) => p.id)).size, PLACES.length);
+});
+test("a time zone starts with the city it is named after", () => {
+  assert.equal(placeForZone("Europe/Vienna").name, "Vienna"); // not Klagenfurt, which comes first in the list
+  assert.equal(placeForZone("America/New_York").name, "New York");
+  assert.equal(placeForZone("Asia/Kolkata").name, "Delhi");
+  assert.equal(placeForZone("Mars/Olympus"), undefined);
 });
